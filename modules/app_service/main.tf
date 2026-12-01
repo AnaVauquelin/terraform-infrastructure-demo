@@ -1,3 +1,15 @@
+resource "aws_kms_key" "artifacts" {
+  description             = "KMS key for ${var.environment} S3 artifacts encryption"
+  deletion_window_in_days = 7
+  enable_key_rotation     = true
+
+  tags = {
+    Name        = "${var.environment}-artifacts-kms"
+    Environment = var.environment
+    ManagedBy   = "Terraform"
+  }
+}
+
 resource "aws_s3_bucket" "artifacts" {
   bucket_prefix = "${var.bucket_prefix}-${var.environment}-"
 
@@ -21,8 +33,10 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "artifacts" {
 
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      kms_master_key_id = aws_kms_key.artifacts.arn
+      sse_algorithm     = "aws:kms"
     }
+    bucket_key_enabled = true
   }
 }
 
