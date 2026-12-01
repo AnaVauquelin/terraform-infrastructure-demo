@@ -63,11 +63,11 @@ resource "aws_security_group" "app" {
   }
 
   egress {
-    description = "Outbound HTTPS traffic"
+    description = "Outbound HTTPS traffic within internal VPC network"
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["10.0.0.0/8"]
   }
 
   tags = {
