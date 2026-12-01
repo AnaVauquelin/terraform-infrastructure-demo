@@ -35,7 +35,10 @@ jobs:
         uses: terraform-linters/setup-tflint@v4
       - run: tflint --init && tflint --recursive
 
-      - name: Run tfsec security scan
-        uses: aquasecurity/tfsec-action@v1.0.3
+      - name: Run Trivy IaC security scan
+        uses: aquasecurity/trivy-action@0.28.0
         with:
-          soft_fail: false
+          scan-type: "config"
+          scan-ref: "."
+          severity: "CRITICAL,HIGH"
+          exit-code: "1"
